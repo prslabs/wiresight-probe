@@ -44,6 +44,21 @@ copy `.env.example` to `.env`, fill it in and run `docker compose up -d`.
 Linux, macOS and Windows builds of the same agent are on the download page:
 <https://wiresight.prslabs.tech/#download>. Each release folder has a `SHA256SUMS.txt`.
 
+## Sizing
+
+Starting points (Linux, amd64 or arm64, Docker 20.10+ or the native binary). The agent itself idles at about
+10 MB of RAM; captured packets are streamed to Wiresight Desktop, not written to the probe's disk.
+
+| Use | vCPU | RAM | Disk | Network |
+| --- | --- | --- | --- | --- |
+| Tests and 24/7 monitors only (latency, TWAMP, cloud check, path trace, speed test) | 1 | 256 MB | 1 GB | any |
+| + live capture streaming up to ~300 Mbps | 2 | 1 GB | 2 GB | uplink to the desktop ≥ the captured traffic |
+| Continuous capture near 1 Gbps or more | 4 | 2 GB | 2 GB | dedicated capture NIC (mirror/SPAN port) |
+
+A Raspberry Pi 4/5 or a 1 vCPU cloud VM fits the first row. Speed tests and live streaming use real bandwidth:
+streaming sends the captured traffic (minus what a capture filter drops) to the desktop. In a VM, allow
+promiscuous mode on the virtual switch/port group if the probe should see mirrored traffic.
+
 ## Requirements
 
 | Option | Why |
