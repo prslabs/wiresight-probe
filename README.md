@@ -42,7 +42,7 @@ copy `.env.example` to `.env`, fill it in and run `docker compose up -d`.
 ## Native binaries
 
 Linux, macOS and Windows builds of the same agent are on the download page:
-<https://wiresight.prslabs.tech/#download>. Each release folder has a `SHA256SUMS.txt`.
+<https://wiresight.prslabs.tech/download>. Each release folder has a `SHA256SUMS.txt`.
 
 ## Sizing
 
