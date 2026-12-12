@@ -1,0 +1,41 @@
+# Wiresight probe agent in Docker (Linux host).
+#
+#   cp .env.example .env      # fill in WIRESIGHT_HUB_URL, WIRESIGHT_PROBE_TOKEN, WIRESIGHT_PROBE_ID, license
+#   docker compose up -d
+#   docker compose logs -f probe      # shows the login code when no license key is set
+#
+# See README.md for capabilities and licensing.
+services:
+  probe:
+    image: ${WIRESIGHT_IMAGE:-ghcr.io/prslabs/wiresight-probe:latest}
+    container_name: wiresight-probe
+    restart: unless-stopped
+    env_file: .env
+    # Host network: the probe sees the host's real interfaces (capture, path trace, source IP for TWAMP/mesh)
+    # and the TWAMP reflector listens directly on the host's UDP port.
+    network_mode: host
+    cap_drop: [ALL]
+    cap_add:
+      - NET_RAW    # tcpdump packet capture, raw ICMP (traceroute fallback)
+      - NET_ADMIN  # promiscuous mode / interface settings for capture
+    # Do NOT add security_opt: no-new-privileges here: it disables the file capabilities that let the
+    # non-root agent run tcpdump.
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - probe-data:/data   # device id + license token; keeps the same license seat across restarts
+    # Optional: give the license key as a Docker secret instead of an env var.
+    # secrets: [wiresight_license_key]
+    # environment:
+    #   WIRESIGHT_LICENSE_KEY_FILE: /run/secrets/wiresight_license_key
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  probe-data:
+
+# secrets:
+#   wiresight_license_key:
+#     file: ./license_key.txt
